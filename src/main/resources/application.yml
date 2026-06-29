@@ -1,11 +1,14 @@
 spring:
+  config:
+    import: optional:file:./.env[.properties]
+
   application:
     name: backend
 
   datasource:
-    url: jdbc:mysql://localhost:3308/taskflow
-    username: root
-    password: 1234
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -21,16 +24,16 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 server:
-  port: 8080
+  port: ${SERVER_PORT}
 
 jwt:
-  secret: taskflow-secret-key-taskflow-secret-key-1234567890
-  access-token-expiration: 3600000
-  refresh-token-expiration: 1209600000
+  secret: ${JWT_SECRET}
+  access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION}
+  refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
 
 logging:
   level:
