@@ -52,7 +52,8 @@ public class SecurityConfig {
                                 "/actuator/health",
                                 "/api/auth/signup",
                                 "/api/auth/login",
-                                "/api/auth/reissue"
+                                "/api/auth/reissue",
+                                "api/auth/logout"
                         ).permitAll()
 
                         .anyRequest().authenticated()

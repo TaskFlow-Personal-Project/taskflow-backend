@@ -36,6 +36,18 @@ public enum ErrorCode {
             HttpStatus.UNAUTHORIZED,
             "AUTH401",
             "비밀번호가 일치하지 않습니다."
+    ),
+
+    INVALID_REFRESH_TOKEN(
+            HttpStatus.UNAUTHORIZED,
+            "AUTH402",
+            "유효하지 않은 Refresh Token입니다."
+    ),
+
+    REFRESH_TOKEN_NOT_FOUND(
+            HttpStatus.UNAUTHORIZED,
+            "AUTH403",
+            "저장된 Refresh Token이 없습니다."
     );
 
     private final HttpStatus status;

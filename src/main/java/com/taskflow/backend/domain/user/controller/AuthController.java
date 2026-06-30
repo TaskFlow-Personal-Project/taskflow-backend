@@ -1,17 +1,17 @@
 package com.taskflow.backend.domain.user.controller;
 
 import com.taskflow.backend.domain.user.dto.request.LoginRequest;
+import com.taskflow.backend.domain.user.dto.request.LogoutRequest;
 import com.taskflow.backend.domain.user.dto.request.SignupRequest;
+import com.taskflow.backend.domain.user.dto.request.TokenReissueRequest;
 import com.taskflow.backend.domain.user.dto.response.LoginResponse;
 import com.taskflow.backend.domain.user.dto.response.SignupResponse;
+import com.taskflow.backend.domain.user.dto.response.TokenResponse;
 import com.taskflow.backend.domain.user.service.AuthService;
 import com.taskflow.backend.global.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -32,5 +32,20 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request
     ) {
         return ApiResponse.onSuccess(authService.login(request));
+    }
+
+    @PostMapping("/reissue")
+    public ApiResponse<TokenResponse> reissue(
+            @Valid @RequestBody TokenReissueRequest request
+    ) {
+        return ApiResponse.onSuccess(authService.reissue(request));
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(
+            @Valid @RequestBody LogoutRequest request
+    ) {
+        authService.logout(request);
+        return ApiResponse.onSuccess(null);
     }
 }
