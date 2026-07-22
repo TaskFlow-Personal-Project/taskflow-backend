@@ -7,23 +7,43 @@ import com.taskflow.backend.global.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
+@RequestMapping("/api/workspaces")
 @RequiredArgsConstructor
 public class WorkspaceController {
 
     private final WorkspaceService workspaceService;
 
-    @PostMapping("/api/workspaces")
+    @PostMapping
     public ApiResponse<WorkspaceResponse> createWorkspace(
             @AuthenticationPrincipal Long userId,
             @Valid @RequestBody WorkspaceCreateRequest request
     ) {
         return ApiResponse.onSuccess(
                 workspaceService.createWorkspace(userId, request)
+        );
+    }
+
+    @GetMapping
+    public ApiResponse<List<WorkspaceResponse>> getMyWorkspaces(
+            @AuthenticationPrincipal Long userId
+    ) {
+        return ApiResponse.onSuccess(
+                workspaceService.getMyWorkspaces(userId)
+        );
+    }
+
+    @GetMapping("/{workspaceId}")
+    public ApiResponse<WorkspaceResponse> getWorkspace(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId
+    ) {
+        return ApiResponse.onSuccess(
+                workspaceService.getWorkspace(userId, workspaceId)
         );
     }
 }

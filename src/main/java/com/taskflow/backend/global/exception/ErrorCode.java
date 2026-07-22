@@ -60,6 +60,18 @@ public enum ErrorCode {
             HttpStatus.FORBIDDEN,
             "AUTH403",
             "접근 권한이 없습니다."
+    ),
+
+    WORKSPACE_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "WORKSPACE404",
+            "존재하지 않는 워크스페이스입니다."
+    ),
+
+    WORKSPACE_ACCESS_DENIED(
+            HttpStatus.FORBIDDEN,
+            "WORKSPACE403",
+            "워크스페이스 접근 권한이 없습니다."
     );
 
     private final HttpStatus status;
