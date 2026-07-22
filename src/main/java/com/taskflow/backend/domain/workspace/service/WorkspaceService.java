@@ -3,7 +3,9 @@ package com.taskflow.backend.domain.workspace.service;
 import com.taskflow.backend.domain.user.entity.User;
 import com.taskflow.backend.domain.user.repository.UserRepository;
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceCreateRequest;
+import com.taskflow.backend.domain.workspace.dto.request.WorkspaceInviteRequest;
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceUpdateRequest;
+import com.taskflow.backend.domain.workspace.dto.response.WorkspaceMemberResponse;
 import com.taskflow.backend.domain.workspace.dto.response.WorkspaceResponse;
 import com.taskflow.backend.domain.workspace.entity.Workspace;
 import com.taskflow.backend.domain.workspace.entity.WorkspaceMember;
@@ -106,6 +108,57 @@ public class WorkspaceService {
         workspaceMemberRepository.deleteAllByWorkspaceId(workspaceId);
 
         workspaceRepository.delete(workspace);
+    }
+
+    @Transactional
+    public WorkspaceMemberResponse inviteMember(
+            Long userId,
+            Long workspaceId,
+            WorkspaceInviteRequest request
+    ) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND));
+
+        validateWorkspaceOwner(userId, workspaceId);
+
+        User invitedUser = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        boolean alreadyMember = workspaceMemberRepository.existsByWorkspaceIdAndUserId(
+                workspaceId,
+                invitedUser.getId()
+        );
+
+        if (alreadyMember) {
+            throw new BusinessException(ErrorCode.WORKSPACE_MEMBER_ALREADY_EXISTS);
+        }
+
+        WorkspaceMember workspaceMember = WorkspaceMember.builder()
+                .workspace(workspace)
+                .user(invitedUser)
+                .role(WorkspaceRole.MEMBER)
+                .build();
+
+        WorkspaceMember savedWorkspaceMember =
+                workspaceMemberRepository.save(workspaceMember);
+
+        return WorkspaceMemberResponse.from(savedWorkspaceMember);
+    }
+
+    public List<WorkspaceMemberResponse> getWorkspaceMembers(
+            Long userId,
+            Long workspaceId
+    ) {
+        if (!workspaceRepository.existsById(workspaceId)) {
+            throw new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND);
+        }
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        return workspaceMemberRepository.findAllByWorkspaceId(workspaceId)
+                .stream()
+                .map(WorkspaceMemberResponse::from)
+                .toList();
     }
 
     private void validateWorkspaceMember(

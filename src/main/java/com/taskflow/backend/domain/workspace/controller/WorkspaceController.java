@@ -1,7 +1,9 @@
 package com.taskflow.backend.domain.workspace.controller;
 
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceCreateRequest;
+import com.taskflow.backend.domain.workspace.dto.request.WorkspaceInviteRequest;
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceUpdateRequest;
+import com.taskflow.backend.domain.workspace.dto.response.WorkspaceMemberResponse;
 import com.taskflow.backend.domain.workspace.dto.response.WorkspaceResponse;
 import com.taskflow.backend.domain.workspace.service.WorkspaceService;
 import com.taskflow.backend.global.response.ApiResponse;
@@ -66,5 +68,26 @@ public class WorkspaceController {
     ) {
         workspaceService.deleteWorkspace(userId, workspaceId);
         return ApiResponse.onSuccess(null);
+    }
+
+    @PostMapping("/{workspaceId}/members")
+    public ApiResponse<WorkspaceMemberResponse> inviteMember(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId,
+            @Valid @RequestBody WorkspaceInviteRequest request
+    ) {
+        return ApiResponse.onSuccess(
+                workspaceService.inviteMember(userId, workspaceId, request)
+        );
+    }
+
+    @GetMapping("/{workspaceId}/members")
+    public ApiResponse<List<WorkspaceMemberResponse>> getWorkspaceMembers(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId
+    ) {
+        return ApiResponse.onSuccess(
+                workspaceService.getWorkspaceMembers(userId, workspaceId)
+        );
     }
 }
