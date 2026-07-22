@@ -78,6 +78,12 @@ public enum ErrorCode {
             HttpStatus.FORBIDDEN,
             "WORKSPACE403_1",
             "워크스페이스 OWNER만 요청할 수 있습니다."
+    ),
+
+    WORKSPACE_MEMBER_ALREADY_EXISTS(
+            HttpStatus.CONFLICT,
+            "WORKSPACE409",
+            "이미 워크스페이스에 참여 중인 사용자입니다."
     );
 
     private final HttpStatus status;
