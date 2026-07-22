@@ -47,4 +47,12 @@ public class Workspace extends BaseEntity {
         this.description = description;
         this.owner = owner;
     }
+
+    public void update(
+            String name,
+            String description
+    ) {
+        this.name = name;
+        this.description = description;
+    }
 }

@@ -1,6 +1,7 @@
 package com.taskflow.backend.domain.workspace.controller;
 
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceCreateRequest;
+import com.taskflow.backend.domain.workspace.dto.request.WorkspaceUpdateRequest;
 import com.taskflow.backend.domain.workspace.dto.response.WorkspaceResponse;
 import com.taskflow.backend.domain.workspace.service.WorkspaceService;
 import com.taskflow.backend.global.response.ApiResponse;
@@ -45,5 +46,25 @@ public class WorkspaceController {
         return ApiResponse.onSuccess(
                 workspaceService.getWorkspace(userId, workspaceId)
         );
+    }
+
+    @PatchMapping("/{workspaceId}")
+    public ApiResponse<WorkspaceResponse> updateWorkspace(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId,
+            @Valid @RequestBody WorkspaceUpdateRequest request
+    ) {
+        return ApiResponse.onSuccess(
+                workspaceService.updateWorkspace(userId, workspaceId, request)
+        );
+    }
+
+    @DeleteMapping("/{workspaceId}")
+    public ApiResponse<Void> deleteWorkspace(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId
+    ) {
+        workspaceService.deleteWorkspace(userId, workspaceId);
+        return ApiResponse.onSuccess(null);
     }
 }

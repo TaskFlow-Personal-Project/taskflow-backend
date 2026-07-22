@@ -72,6 +72,12 @@ public enum ErrorCode {
             HttpStatus.FORBIDDEN,
             "WORKSPACE403",
             "워크스페이스 접근 권한이 없습니다."
+    ),
+
+    WORKSPACE_OWNER_ONLY(
+            HttpStatus.FORBIDDEN,
+            "WORKSPACE403_1",
+            "워크스페이스 OWNER만 요청할 수 있습니다."
     );
 
     private final HttpStatus status;
