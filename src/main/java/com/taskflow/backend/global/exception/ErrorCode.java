@@ -34,8 +34,14 @@ public enum ErrorCode {
 
     INVALID_PASSWORD(
             HttpStatus.UNAUTHORIZED,
-            "AUTH401",
+            "AUTH401_1",
             "비밀번호가 일치하지 않습니다."
+    ),
+
+    UNAUTHORIZED(
+            HttpStatus.UNAUTHORIZED,
+            "AUTH401",
+            "인증이 필요합니다."
     ),
 
     INVALID_REFRESH_TOKEN(
@@ -46,8 +52,14 @@ public enum ErrorCode {
 
     REFRESH_TOKEN_NOT_FOUND(
             HttpStatus.UNAUTHORIZED,
-            "AUTH403",
+            "AUTH404",
             "저장된 Refresh Token이 없습니다."
+    ),
+
+    FORBIDDEN(
+            HttpStatus.FORBIDDEN,
+            "AUTH403",
+            "접근 권한이 없습니다."
     );
 
     private final HttpStatus status;

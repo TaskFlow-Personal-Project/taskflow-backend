@@ -1,7 +1,7 @@
 package com.taskflow.backend.global.security.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.taskflow.backend.global.response.ApiResponse;
+import com.taskflow.backend.global.exception.ErrorResponse;
 import com.taskflow.backend.global.security.jwt.JwtTokenProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -80,13 +80,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
-        ApiResponse<Void> body = ApiResponse.<Void>builder()
+        ErrorResponse errorResponse = ErrorResponse.builder()
                 .code("AUTH401")
                 .message("유효하지 않은 인증 토큰입니다.")
-                .data(null)
                 .build();
 
         response.getWriter()
-                .write(objectMapper.writeValueAsString(body));
+                .write(objectMapper.writeValueAsString(errorResponse));
     }
 }
