@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -49,5 +51,39 @@ public class WorkspaceService {
         workspaceMemberRepository.save(workspaceMember);
 
         return WorkspaceResponse.from(savedWorkspace);
+    }
+
+    public List<WorkspaceResponse> getMyWorkspaces(Long userId) {
+        return workspaceMemberRepository.findAllByUserId(userId)
+                .stream()
+                .map(WorkspaceMember::getWorkspace)
+                .map(WorkspaceResponse::from)
+                .toList();
+    }
+
+    public WorkspaceResponse getWorkspace(
+            Long userId,
+            Long workspaceId
+    ) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND));
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        return WorkspaceResponse.from(workspace);
+    }
+
+    private void validateWorkspaceMember(
+            Long userId,
+            Long workspaceId
+    ) {
+        boolean isMember = workspaceMemberRepository.existsByWorkspaceIdAndUserId(
+                workspaceId,
+                userId
+        );
+
+        if (!isMember) {
+            throw new BusinessException(ErrorCode.WORKSPACE_ACCESS_DENIED);
+        }
     }
 }
