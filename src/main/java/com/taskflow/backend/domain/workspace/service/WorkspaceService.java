@@ -3,6 +3,7 @@ package com.taskflow.backend.domain.workspace.service;
 import com.taskflow.backend.domain.user.entity.User;
 import com.taskflow.backend.domain.user.repository.UserRepository;
 import com.taskflow.backend.domain.workspace.dto.request.WorkspaceCreateRequest;
+import com.taskflow.backend.domain.workspace.dto.request.WorkspaceUpdateRequest;
 import com.taskflow.backend.domain.workspace.dto.response.WorkspaceResponse;
 import com.taskflow.backend.domain.workspace.entity.Workspace;
 import com.taskflow.backend.domain.workspace.entity.WorkspaceMember;
@@ -73,6 +74,40 @@ public class WorkspaceService {
         return WorkspaceResponse.from(workspace);
     }
 
+    @Transactional
+    public WorkspaceResponse updateWorkspace(
+            Long userId,
+            Long workspaceId,
+            WorkspaceUpdateRequest request
+    ) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND));
+
+        validateWorkspaceOwner(userId, workspaceId);
+
+        workspace.update(
+                request.getName(),
+                request.getDescription()
+        );
+
+        return WorkspaceResponse.from(workspace);
+    }
+
+    @Transactional
+    public void deleteWorkspace(
+            Long userId,
+            Long workspaceId
+    ) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND));
+
+        validateWorkspaceOwner(userId, workspaceId);
+
+        workspaceMemberRepository.deleteAllByWorkspaceId(workspaceId);
+
+        workspaceRepository.delete(workspace);
+    }
+
     private void validateWorkspaceMember(
             Long userId,
             Long workspaceId
@@ -84,6 +119,21 @@ public class WorkspaceService {
 
         if (!isMember) {
             throw new BusinessException(ErrorCode.WORKSPACE_ACCESS_DENIED);
+        }
+    }
+
+    private void validateWorkspaceOwner(
+            Long userId,
+            Long workspaceId
+    ) {
+        boolean isOwner = workspaceMemberRepository.existsByWorkspaceIdAndUserIdAndRole(
+                workspaceId,
+                userId,
+                WorkspaceRole.OWNER
+        );
+
+        if (!isOwner) {
+            throw new BusinessException(ErrorCode.WORKSPACE_OWNER_ONLY);
         }
     }
 }
