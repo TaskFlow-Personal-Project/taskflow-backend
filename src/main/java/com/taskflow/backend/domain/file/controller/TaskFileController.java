@@ -20,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-@Tag(name = "Task File API", description = "태스크 파일 업로드, 목록 조회, 다운로드 API")
+@Tag(name = "Task File API", description = "태스크 파일 업로드, 다중 업로드, 목록 조회, 다운로드 API")
 @RestController
 @RequestMapping("/api/workspaces/{workspaceId}/projects/{projectId}/tasks/{taskId}/files")
 @RequiredArgsConstructor
@@ -28,7 +28,7 @@ public class TaskFileController {
 
     private final TaskFileService taskFileService;
 
-    @Operation(summary = "태스크 파일 업로드", description = "태스크에 파일을 첨부합니다. 워크스페이스 멤버만 업로드할 수 있습니다.")
+    @Operation(summary = "태스크 파일 단일 업로드", description = "태스크에 파일 1개를 첨부합니다. 워크스페이스 멤버만 업로드할 수 있습니다.")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<TaskFileResponse> uploadFile(
             @AuthenticationPrincipal Long userId,
@@ -47,6 +47,29 @@ public class TaskFileController {
                         projectId,
                         taskId,
                         file
+                )
+        );
+    }
+
+    @Operation(summary = "태스크 파일 다중 업로드", description = "태스크에 파일 여러 개를 한 번에 첨부합니다. Swagger에서 files 항목에 여러 파일을 선택하면 됩니다.")
+    @PostMapping(value = "/multiple", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<List<TaskFileResponse>> uploadFiles(
+            @AuthenticationPrincipal Long userId,
+            @Parameter(description = "워크스페이스 ID", example = "1")
+            @PathVariable Long workspaceId,
+            @Parameter(description = "프로젝트 ID", example = "1")
+            @PathVariable Long projectId,
+            @Parameter(description = "태스크 ID", example = "1")
+            @PathVariable Long taskId,
+            @RequestParam("files") List<MultipartFile> files
+    ) {
+        return ApiResponse.onSuccess(
+                taskFileService.uploadFiles(
+                        userId,
+                        workspaceId,
+                        projectId,
+                        taskId,
+                        files
                 )
         );
     }
