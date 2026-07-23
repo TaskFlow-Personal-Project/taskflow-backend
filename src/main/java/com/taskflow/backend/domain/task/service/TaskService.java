@@ -97,15 +97,9 @@ public class TaskService {
                 workspaceId
         );
 
-        String keyword = condition.keyword() == null
-                ? ""
-                : condition.keyword();
-
-        Page<Task> tasks = searchTasks(
+        Page<Task> tasks = taskRepository.searchTasks(
                 projectId,
-                condition.status(),
-                condition.assigneeId(),
-                keyword,
+                condition,
                 pageable
         );
 
@@ -254,48 +248,6 @@ public class TaskService {
         );
 
         taskRepository.delete(task);
-    }
-
-    private Page<Task> searchTasks(
-            Long projectId,
-            TaskStatus status,
-            Long assigneeId,
-            String keyword,
-            Pageable pageable
-    ) {
-        if (status != null && assigneeId != null) {
-            return taskRepository.findAllByProjectIdAndStatusAndAssigneeIdAndTitleContaining(
-                    projectId,
-                    status,
-                    assigneeId,
-                    keyword,
-                    pageable
-            );
-        }
-
-        if (status != null) {
-            return taskRepository.findAllByProjectIdAndStatusAndTitleContaining(
-                    projectId,
-                    status,
-                    keyword,
-                    pageable
-            );
-        }
-
-        if (assigneeId != null) {
-            return taskRepository.findAllByProjectIdAndAssigneeIdAndTitleContaining(
-                    projectId,
-                    assigneeId,
-                    keyword,
-                    pageable
-            );
-        }
-
-        return taskRepository.findAllByProjectIdAndTitleContaining(
-                projectId,
-                keyword,
-                pageable
-        );
     }
 
     private Project getProjectInWorkspace(
