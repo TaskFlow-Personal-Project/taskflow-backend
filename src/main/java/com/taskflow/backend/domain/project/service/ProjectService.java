@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -51,6 +53,46 @@ public class ProjectService {
         Project savedProject = projectRepository.save(project);
 
         return ProjectResponse.from(savedProject);
+    }
+
+    public List<ProjectResponse> getProjects(
+            Long userId,
+            Long workspaceId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        return projectRepository.findAllByWorkspaceId(workspaceId)
+                .stream()
+                .map(ProjectResponse::from)
+                .toList();
+    }
+
+    public ProjectResponse getProject(
+            Long userId,
+            Long workspaceId,
+            Long projectId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        Project project = projectRepository.findByIdAndWorkspaceId(
+                        projectId,
+                        workspaceId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.PROJECT_NOT_FOUND));
+
+        return ProjectResponse.from(project);
+    }
+
+    private void validateWorkspaceExists(Long workspaceId) {
+        boolean existsWorkspace = workspaceRepository.existsById(workspaceId);
+
+        if (!existsWorkspace) {
+            throw new BusinessException(ErrorCode.WORKSPACE_NOT_FOUND);
+        }
     }
 
     private void validateWorkspaceMember(
