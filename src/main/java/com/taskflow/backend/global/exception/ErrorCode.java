@@ -120,6 +120,30 @@ public enum ErrorCode {
             HttpStatus.CONFLICT,
             "COMMON409",
             "다른 사용자가 먼저 수정했습니다. 다시 조회 후 요청해주세요."
+    ),
+
+    FILE_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "FILE404",
+            "존재하지 않는 파일입니다."
+    ),
+
+    FILE_UPLOAD_FAILED(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "FILE500",
+            "파일 업로드에 실패했습니다."
+    ),
+
+    FILE_DOWNLOAD_FAILED(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "FILE501",
+            "파일 다운로드에 실패했습니다."
+    ),
+
+    EMPTY_FILE(
+            HttpStatus.BAD_REQUEST,
+            "FILE400",
+            "빈 파일은 업로드할 수 없습니다."
     );
 
     private final HttpStatus status;
