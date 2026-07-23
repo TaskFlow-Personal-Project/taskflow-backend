@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/workspaces/{workspaceId}/projects")
 @RequiredArgsConstructor
@@ -24,6 +26,27 @@ public class ProjectController {
     ) {
         return ApiResponse.onSuccess(
                 projectService.createProject(userId, workspaceId, request)
+        );
+    }
+
+    @GetMapping
+    public ApiResponse<List<ProjectResponse>> getProjects(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId
+    ) {
+        return ApiResponse.onSuccess(
+                projectService.getProjects(userId, workspaceId)
+        );
+    }
+
+    @GetMapping("/{projectId}")
+    public ApiResponse<ProjectResponse> getProject(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long workspaceId,
+            @PathVariable Long projectId
+    ) {
+        return ApiResponse.onSuccess(
+                projectService.getProject(userId, workspaceId, projectId)
         );
     }
 }
