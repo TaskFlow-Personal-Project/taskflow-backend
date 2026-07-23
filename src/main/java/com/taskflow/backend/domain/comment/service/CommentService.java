@@ -1,6 +1,7 @@
 package com.taskflow.backend.domain.comment.service;
 
 import com.taskflow.backend.domain.comment.dto.request.CommentCreateRequest;
+import com.taskflow.backend.domain.comment.dto.request.CommentUpdateRequest;
 import com.taskflow.backend.domain.comment.dto.response.CommentResponse;
 import com.taskflow.backend.domain.comment.entity.Comment;
 import com.taskflow.backend.domain.comment.repository.CommentRepository;
@@ -82,6 +83,55 @@ public class CommentService {
                 .toList();
     }
 
+    @Transactional
+    public CommentResponse updateComment(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            Long commentId,
+            CommentUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(projectId, workspaceId);
+
+        getTaskInProject(taskId, projectId);
+
+        Comment comment = getCommentInTask(commentId, taskId);
+
+        validateCommentWriter(userId, comment);
+
+        comment.updateContent(request.content());
+
+        return CommentResponse.from(comment);
+    }
+
+    @Transactional
+    public void deleteComment(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            Long commentId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(projectId, workspaceId);
+
+        getTaskInProject(taskId, projectId);
+
+        Comment comment = getCommentInTask(commentId, taskId);
+
+        validateCommentWriter(userId, comment);
+
+        commentRepository.delete(comment);
+    }
+
     private Project getProjectInWorkspace(
             Long projectId,
             Long workspaceId
@@ -102,6 +152,26 @@ public class CommentService {
                         projectId
                 )
                 .orElseThrow(() -> new BusinessException(ErrorCode.TASK_NOT_FOUND));
+    }
+
+    private Comment getCommentInTask(
+            Long commentId,
+            Long taskId
+    ) {
+        return commentRepository.findByIdAndTaskId(
+                        commentId,
+                        taskId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
+    }
+
+    private void validateCommentWriter(
+            Long userId,
+            Comment comment
+    ) {
+        if (!comment.getWriter().getId().equals(userId)) {
+            throw new BusinessException(ErrorCode.COMMENT_WRITER_ONLY);
+        }
     }
 
     private void validateWorkspaceExists(Long workspaceId) {

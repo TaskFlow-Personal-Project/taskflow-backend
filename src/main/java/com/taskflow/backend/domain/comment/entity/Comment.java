@@ -49,4 +49,8 @@ public class Comment extends BaseEntity {
         this.writer = writer;
         this.content = content;
     }
+
+    public void updateContent(String content) {
+        this.content = content;
+    }
 }
