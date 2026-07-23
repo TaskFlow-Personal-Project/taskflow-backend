@@ -102,6 +102,12 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST,
             "TASK400",
             "담당자는 워크스페이스 멤버여야 합니다."
+    ),
+
+    COMMENT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "COMMENT404",
+            "존재하지 않는 댓글입니다."
     );
 
     private final HttpStatus status;
