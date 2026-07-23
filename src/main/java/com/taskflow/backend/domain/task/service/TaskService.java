@@ -1,5 +1,6 @@
 package com.taskflow.backend.domain.task.service;
 
+import com.taskflow.backend.domain.notification.service.NotificationService;
 import com.taskflow.backend.domain.project.entity.Project;
 import com.taskflow.backend.domain.project.repository.ProjectRepository;
 import com.taskflow.backend.domain.task.dto.request.TaskAssigneeUpdateRequest;
@@ -34,6 +35,7 @@ public class TaskService {
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository workspaceMemberRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public TaskResponse createTask(
@@ -70,6 +72,11 @@ public class TaskService {
                 .build();
 
         Task savedTask = taskRepository.save(task);
+
+        notificationService.createTaskAssignedNotification(
+                savedTask.getAssignee(),
+                savedTask
+        );
 
         return TaskResponse.from(savedTask);
     }
@@ -216,6 +223,11 @@ public class TaskService {
         );
 
         task.updateAssignee(assignee);
+
+        notificationService.createTaskAssignedNotification(
+                assignee,
+                task
+        );
 
         return TaskResponse.from(task);
     }
