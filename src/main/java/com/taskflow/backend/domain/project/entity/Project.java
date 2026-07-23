@@ -62,4 +62,16 @@ public class Project extends BaseEntity {
         this.description = description;
         this.status = status;
     }
+
+    public void update(
+            String name,
+            String description
+    ) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public void updateStatus(ProjectStatus status) {
+        this.status = status;
+    }
 }

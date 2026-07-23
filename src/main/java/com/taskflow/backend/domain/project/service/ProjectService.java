@@ -1,6 +1,8 @@
 package com.taskflow.backend.domain.project.service;
 
 import com.taskflow.backend.domain.project.dto.request.ProjectCreateRequest;
+import com.taskflow.backend.domain.project.dto.request.ProjectStatusUpdateRequest;
+import com.taskflow.backend.domain.project.dto.request.ProjectUpdateRequest;
 import com.taskflow.backend.domain.project.dto.response.ProjectResponse;
 import com.taskflow.backend.domain.project.entity.Project;
 import com.taskflow.backend.domain.project.entity.ProjectStatus;
@@ -78,13 +80,86 @@ public class ProjectService {
 
         validateWorkspaceMember(userId, workspaceId);
 
-        Project project = projectRepository.findByIdAndWorkspaceId(
+        Project project = getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        return ProjectResponse.from(project);
+    }
+
+    @Transactional
+    public ProjectResponse updateProject(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            ProjectUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        Project project = getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        project.update(
+                request.name(),
+                request.description()
+        );
+
+        return ProjectResponse.from(project);
+    }
+
+    @Transactional
+    public ProjectResponse updateProjectStatus(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            ProjectStatusUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        Project project = getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        project.updateStatus(request.status());
+
+        return ProjectResponse.from(project);
+    }
+
+    @Transactional
+    public void deleteProject(
+            Long userId,
+            Long workspaceId,
+            Long projectId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        Project project = getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        projectRepository.delete(project);
+    }
+
+    private Project getProjectInWorkspace(
+            Long projectId,
+            Long workspaceId
+    ) {
+        return projectRepository.findByIdAndWorkspaceId(
                         projectId,
                         workspaceId
                 )
                 .orElseThrow(() -> new BusinessException(ErrorCode.PROJECT_NOT_FOUND));
-
-        return ProjectResponse.from(project);
     }
 
     private void validateWorkspaceExists(Long workspaceId) {
