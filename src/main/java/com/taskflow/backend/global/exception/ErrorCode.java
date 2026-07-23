@@ -84,6 +84,12 @@ public enum ErrorCode {
             HttpStatus.CONFLICT,
             "WORKSPACE409",
             "이미 워크스페이스에 참여 중인 사용자입니다."
+    ),
+
+    PROJECT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "PROJECT404",
+            "존재하지 않는 프로젝트입니다."
     );
 
     private final HttpStatus status;
