@@ -74,4 +74,22 @@ public class Task extends BaseEntity {
         this.status = status;
         this.dueDate = dueDate;
     }
+
+    public void update(
+            String title,
+            String description,
+            LocalDate dueDate
+    ) {
+        this.title = title;
+        this.description = description;
+        this.dueDate = dueDate;
+    }
+
+    public void updateStatus(TaskStatus status) {
+        this.status = status;
+    }
+
+    public void updateAssignee(User assignee) {
+        this.assignee = assignee;
+    }
 }
