@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -27,7 +28,7 @@ import java.time.LocalDate;
 @Getter
 @Table(name = "tasks")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@SQLDelete(sql = "UPDATE tasks SET deleted_at = NOW(), updated_at = NOW() WHERE task_id = ?")
+@SQLDelete(sql = "UPDATE tasks SET deleted_at = NOW(), updated_at = NOW(), version = version + 1 WHERE task_id = ? AND version = ?")
 @SQLRestriction("deleted_at IS NULL")
 public class Task extends BaseEntity {
 
@@ -59,6 +60,10 @@ public class Task extends BaseEntity {
     private TaskStatus status;
 
     private LocalDate dueDate;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
     @Builder
     public Task(
