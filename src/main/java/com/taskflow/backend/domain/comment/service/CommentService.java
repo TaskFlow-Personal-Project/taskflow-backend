@@ -5,6 +5,7 @@ import com.taskflow.backend.domain.comment.dto.request.CommentUpdateRequest;
 import com.taskflow.backend.domain.comment.dto.response.CommentResponse;
 import com.taskflow.backend.domain.comment.entity.Comment;
 import com.taskflow.backend.domain.comment.repository.CommentRepository;
+import com.taskflow.backend.domain.notification.service.NotificationService;
 import com.taskflow.backend.domain.project.entity.Project;
 import com.taskflow.backend.domain.project.repository.ProjectRepository;
 import com.taskflow.backend.domain.task.entity.Task;
@@ -32,6 +33,7 @@ public class CommentService {
     private final ProjectRepository projectRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public CommentResponse createComment(
@@ -59,6 +61,12 @@ public class CommentService {
                 .build();
 
         Comment savedComment = commentRepository.save(comment);
+
+        notificationService.createTaskCommentedNotification(
+                task.getAssignee(),
+                task,
+                writer
+        );
 
         return CommentResponse.from(savedComment);
     }

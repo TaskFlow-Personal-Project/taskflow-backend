@@ -144,6 +144,18 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST,
             "FILE400",
             "빈 파일은 업로드할 수 없습니다."
+    ),
+
+    NOTIFICATION_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "NOTIFICATION404",
+            "존재하지 않는 알림입니다."
+    ),
+
+    NOTIFICATION_ACCESS_DENIED(
+            HttpStatus.FORBIDDEN,
+            "NOTIFICATION403",
+            "알림 접근 권한이 없습니다."
     );
 
     private final HttpStatus status;
