@@ -38,8 +38,8 @@ public class WorkspaceService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         Workspace workspace = Workspace.builder()
-                .name(request.getName())
-                .description(request.getDescription())
+                .name(request.name())
+                .description(request.description())
                 .owner(owner)
                 .build();
 
@@ -88,8 +88,8 @@ public class WorkspaceService {
         validateWorkspaceOwner(userId, workspaceId);
 
         workspace.update(
-                request.getName(),
-                request.getDescription()
+                request.name(),
+                request.description()
         );
 
         return WorkspaceResponse.from(workspace);
@@ -121,7 +121,7 @@ public class WorkspaceService {
 
         validateWorkspaceOwner(userId, workspaceId);
 
-        User invitedUser = userRepository.findByEmail(request.getEmail())
+        User invitedUser = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         boolean alreadyMember = workspaceMemberRepository.existsByWorkspaceIdAndUserId(
