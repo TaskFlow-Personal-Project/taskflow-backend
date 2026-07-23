@@ -2,7 +2,10 @@ package com.taskflow.backend.domain.task.service;
 
 import com.taskflow.backend.domain.project.entity.Project;
 import com.taskflow.backend.domain.project.repository.ProjectRepository;
+import com.taskflow.backend.domain.task.dto.request.TaskAssigneeUpdateRequest;
 import com.taskflow.backend.domain.task.dto.request.TaskCreateRequest;
+import com.taskflow.backend.domain.task.dto.request.TaskStatusUpdateRequest;
+import com.taskflow.backend.domain.task.dto.request.TaskUpdateRequest;
 import com.taskflow.backend.domain.task.dto.response.TaskResponse;
 import com.taskflow.backend.domain.task.entity.Task;
 import com.taskflow.backend.domain.task.entity.TaskStatus;
@@ -110,6 +113,120 @@ public class TaskService {
         );
 
         return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public TaskResponse updateTask(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            TaskUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        Task task = getTaskInProject(
+                taskId,
+                projectId
+        );
+
+        task.update(
+                request.title(),
+                request.description(),
+                request.dueDate()
+        );
+
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public TaskResponse updateTaskStatus(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            TaskStatusUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        Task task = getTaskInProject(
+                taskId,
+                projectId
+        );
+
+        task.updateStatus(request.status());
+
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public TaskResponse updateTaskAssignee(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            TaskAssigneeUpdateRequest request
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        Task task = getTaskInProject(
+                taskId,
+                projectId
+        );
+
+        User assignee = getAssigneeIfExists(
+                workspaceId,
+                request.assigneeId()
+        );
+
+        task.updateAssignee(assignee);
+
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
+    public void deleteTask(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        Task task = getTaskInProject(
+                taskId,
+                projectId
+        );
+
+        taskRepository.delete(task);
     }
 
     private Project getProjectInWorkspace(
