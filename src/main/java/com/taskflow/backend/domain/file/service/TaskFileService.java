@@ -67,9 +67,7 @@ public class TaskFileService {
             Long taskId,
             MultipartFile file
     ) {
-        if (file == null || file.isEmpty()) {
-            throw new BusinessException(ErrorCode.EMPTY_FILE);
-        }
+        validateFile(file);
 
         validateWorkspaceExists(workspaceId);
 
@@ -79,37 +77,45 @@ public class TaskFileService {
 
         Task task = getTaskInProject(taskId, projectId);
 
-        User uploader = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        User uploader = getUser(userId);
 
-        String originalFileName = file.getOriginalFilename() == null
-                ? "unknown"
-                : file.getOriginalFilename();
-
-        String storedFileName = createStoredFileName(originalFileName);
-
-        Path targetPath = uploadPath.resolve(storedFileName)
-                .normalize();
-
-        try {
-            file.transferTo(targetPath);
-        } catch (Exception e) {
-            throw new BusinessException(ErrorCode.FILE_UPLOAD_FAILED);
-        }
-
-        TaskFile taskFile = TaskFile.builder()
-                .task(task)
-                .uploader(uploader)
-                .originalFileName(originalFileName)
-                .storedFileName(storedFileName)
-                .filePath(targetPath.toString())
-                .contentType(getContentType(file))
-                .fileSize(file.getSize())
-                .build();
-
-        TaskFile savedTaskFile = taskFileRepository.save(taskFile);
+        TaskFile savedTaskFile = saveFile(
+                task,
+                uploader,
+                file
+        );
 
         return TaskFileResponse.from(savedTaskFile);
+    }
+
+    @Transactional
+    public List<TaskFileResponse> uploadFiles(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId,
+            List<MultipartFile> files
+    ) {
+        if (files == null || files.isEmpty()) {
+            throw new BusinessException(ErrorCode.EMPTY_FILE);
+        }
+
+        files.forEach(this::validateFile);
+
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(projectId, workspaceId);
+
+        Task task = getTaskInProject(taskId, projectId);
+
+        User uploader = getUser(userId);
+
+        return files.stream()
+                .map(file -> saveFile(task, uploader, file))
+                .map(TaskFileResponse::from)
+                .toList();
     }
 
     public List<TaskFileResponse> getFiles(
@@ -170,6 +176,50 @@ public class TaskFileService {
         } catch (MalformedURLException e) {
             throw new BusinessException(ErrorCode.FILE_DOWNLOAD_FAILED);
         }
+    }
+
+    private TaskFile saveFile(
+            Task task,
+            User uploader,
+            MultipartFile file
+    ) {
+        String originalFileName = file.getOriginalFilename() == null
+                ? "unknown"
+                : file.getOriginalFilename();
+
+        String storedFileName = createStoredFileName(originalFileName);
+
+        Path targetPath = uploadPath.resolve(storedFileName)
+                .normalize();
+
+        try {
+            file.transferTo(targetPath);
+        } catch (Exception e) {
+            throw new BusinessException(ErrorCode.FILE_UPLOAD_FAILED);
+        }
+
+        TaskFile taskFile = TaskFile.builder()
+                .task(task)
+                .uploader(uploader)
+                .originalFileName(originalFileName)
+                .storedFileName(storedFileName)
+                .filePath(targetPath.toString())
+                .contentType(getContentType(file))
+                .fileSize(file.getSize())
+                .build();
+
+        return taskFileRepository.save(taskFile);
+    }
+
+    private void validateFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.EMPTY_FILE);
+        }
+    }
+
+    private User getUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
 
     private String createStoredFileName(String originalFileName) {
