@@ -2,17 +2,21 @@ package com.taskflow.backend.domain.task.controller;
 
 import com.taskflow.backend.domain.task.dto.request.TaskAssigneeUpdateRequest;
 import com.taskflow.backend.domain.task.dto.request.TaskCreateRequest;
+import com.taskflow.backend.domain.task.dto.request.TaskSearchCondition;
 import com.taskflow.backend.domain.task.dto.request.TaskStatusUpdateRequest;
 import com.taskflow.backend.domain.task.dto.request.TaskUpdateRequest;
 import com.taskflow.backend.domain.task.dto.response.TaskResponse;
+import com.taskflow.backend.domain.task.entity.TaskStatus;
 import com.taskflow.backend.domain.task.service.TaskService;
 import com.taskflow.backend.global.response.ApiResponse;
+import com.taskflow.backend.global.response.PageResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/workspaces/{workspaceId}/projects/{projectId}/tasks")
@@ -39,16 +43,36 @@ public class TaskController {
     }
 
     @GetMapping
-    public ApiResponse<List<TaskResponse>> getTasks(
+    public ApiResponse<PageResponse<TaskResponse>> getTasks(
             @AuthenticationPrincipal Long userId,
             @PathVariable Long workspaceId,
-            @PathVariable Long projectId
+            @PathVariable Long projectId,
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(required = false) Long assigneeId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
+        TaskSearchCondition condition = new TaskSearchCondition(
+                status,
+                assigneeId,
+                keyword
+        );
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "dueDate")
+                        .and(Sort.by(Sort.Direction.DESC, "createdAt"))
+        );
+
         return ApiResponse.onSuccess(
                 taskService.getTasks(
                         userId,
                         workspaceId,
-                        projectId
+                        projectId,
+                        condition,
+                        pageable
                 )
         );
     }

@@ -4,6 +4,7 @@ import com.taskflow.backend.domain.project.entity.Project;
 import com.taskflow.backend.domain.project.repository.ProjectRepository;
 import com.taskflow.backend.domain.task.dto.request.TaskAssigneeUpdateRequest;
 import com.taskflow.backend.domain.task.dto.request.TaskCreateRequest;
+import com.taskflow.backend.domain.task.dto.request.TaskSearchCondition;
 import com.taskflow.backend.domain.task.dto.request.TaskStatusUpdateRequest;
 import com.taskflow.backend.domain.task.dto.request.TaskUpdateRequest;
 import com.taskflow.backend.domain.task.dto.response.TaskResponse;
@@ -16,11 +17,12 @@ import com.taskflow.backend.domain.workspace.repository.WorkspaceMemberRepositor
 import com.taskflow.backend.domain.workspace.repository.WorkspaceRepository;
 import com.taskflow.backend.global.exception.BusinessException;
 import com.taskflow.backend.global.exception.ErrorCode;
+import com.taskflow.backend.global.response.PageResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -72,10 +74,12 @@ public class TaskService {
         return TaskResponse.from(savedTask);
     }
 
-    public List<TaskResponse> getTasks(
+    public PageResponse<TaskResponse> getTasks(
             Long userId,
             Long workspaceId,
-            Long projectId
+            Long projectId,
+            TaskSearchCondition condition,
+            Pageable pageable
     ) {
         validateWorkspaceExists(workspaceId);
 
@@ -86,10 +90,21 @@ public class TaskService {
                 workspaceId
         );
 
-        return taskRepository.findAllByProjectId(projectId)
-                .stream()
-                .map(TaskResponse::from)
-                .toList();
+        String keyword = condition.keyword() == null
+                ? ""
+                : condition.keyword();
+
+        Page<Task> tasks = searchTasks(
+                projectId,
+                condition.status(),
+                condition.assigneeId(),
+                keyword,
+                pageable
+        );
+
+        Page<TaskResponse> responsePage = tasks.map(TaskResponse::from);
+
+        return PageResponse.from(responsePage);
     }
 
     public TaskResponse getTask(
@@ -227,6 +242,48 @@ public class TaskService {
         );
 
         taskRepository.delete(task);
+    }
+
+    private Page<Task> searchTasks(
+            Long projectId,
+            TaskStatus status,
+            Long assigneeId,
+            String keyword,
+            Pageable pageable
+    ) {
+        if (status != null && assigneeId != null) {
+            return taskRepository.findAllByProjectIdAndStatusAndAssigneeIdAndTitleContaining(
+                    projectId,
+                    status,
+                    assigneeId,
+                    keyword,
+                    pageable
+            );
+        }
+
+        if (status != null) {
+            return taskRepository.findAllByProjectIdAndStatusAndTitleContaining(
+                    projectId,
+                    status,
+                    keyword,
+                    pageable
+            );
+        }
+
+        if (assigneeId != null) {
+            return taskRepository.findAllByProjectIdAndAssigneeIdAndTitleContaining(
+                    projectId,
+                    assigneeId,
+                    keyword,
+                    pageable
+            );
+        }
+
+        return taskRepository.findAllByProjectIdAndTitleContaining(
+                projectId,
+                keyword,
+                pageable
+        );
     }
 
     private Project getProjectInWorkspace(
