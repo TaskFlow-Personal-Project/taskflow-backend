@@ -90,6 +90,18 @@ public enum ErrorCode {
             HttpStatus.NOT_FOUND,
             "PROJECT404",
             "존재하지 않는 프로젝트입니다."
+    ),
+
+    TASK_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "TASK404",
+            "존재하지 않는 태스크입니다."
+    ),
+
+    ASSIGNEE_NOT_WORKSPACE_MEMBER(
+            HttpStatus.BAD_REQUEST,
+            "TASK400",
+            "담당자는 워크스페이스 멤버여야 합니다."
     );
 
     private final HttpStatus status;
