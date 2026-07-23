@@ -108,6 +108,12 @@ public enum ErrorCode {
             HttpStatus.NOT_FOUND,
             "COMMENT404",
             "존재하지 않는 댓글입니다."
+    ),
+
+    COMMENT_WRITER_ONLY(
+            HttpStatus.FORBIDDEN,
+            "COMMENT403",
+            "댓글 작성자만 요청할 수 있습니다."
     );
 
     private final HttpStatus status;

@@ -1,6 +1,7 @@
 package com.taskflow.backend.domain.comment.controller;
 
 import com.taskflow.backend.domain.comment.dto.request.CommentCreateRequest;
+import com.taskflow.backend.domain.comment.dto.request.CommentUpdateRequest;
 import com.taskflow.backend.domain.comment.dto.response.CommentResponse;
 import com.taskflow.backend.domain.comment.service.CommentService;
 import com.taskflow.backend.global.response.ApiResponse;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "Comment API", description = "태스크 댓글 생성 및 조회 API")
+@Tag(name = "Comment API", description = "태스크 댓글 생성, 조회, 수정, 삭제 API")
 @RestController
 @RequestMapping("/api/workspaces/{workspaceId}/projects/{projectId}/tasks/{taskId}/comments")
 @RequiredArgsConstructor
@@ -64,5 +65,55 @@ public class CommentController {
                         taskId
                 )
         );
+    }
+
+    @Operation(summary = "댓글 수정", description = "댓글 내용을 수정합니다. 댓글 작성자만 수정할 수 있습니다.")
+    @PatchMapping("/{commentId}")
+    public ApiResponse<CommentResponse> updateComment(
+            @AuthenticationPrincipal Long userId,
+            @Parameter(description = "워크스페이스 ID", example = "1")
+            @PathVariable Long workspaceId,
+            @Parameter(description = "프로젝트 ID", example = "1")
+            @PathVariable Long projectId,
+            @Parameter(description = "태스크 ID", example = "1")
+            @PathVariable Long taskId,
+            @Parameter(description = "댓글 ID", example = "1")
+            @PathVariable Long commentId,
+            @Valid @RequestBody CommentUpdateRequest request
+    ) {
+        return ApiResponse.onSuccess(
+                commentService.updateComment(
+                        userId,
+                        workspaceId,
+                        projectId,
+                        taskId,
+                        commentId,
+                        request
+                )
+        );
+    }
+
+    @Operation(summary = "댓글 삭제", description = "댓글을 삭제합니다. 댓글 작성자만 삭제할 수 있습니다.")
+    @DeleteMapping("/{commentId}")
+    public ApiResponse<Void> deleteComment(
+            @AuthenticationPrincipal Long userId,
+            @Parameter(description = "워크스페이스 ID", example = "1")
+            @PathVariable Long workspaceId,
+            @Parameter(description = "프로젝트 ID", example = "1")
+            @PathVariable Long projectId,
+            @Parameter(description = "태스크 ID", example = "1")
+            @PathVariable Long taskId,
+            @Parameter(description = "댓글 ID", example = "1")
+            @PathVariable Long commentId
+    ) {
+        commentService.deleteComment(
+                userId,
+                workspaceId,
+                projectId,
+                taskId,
+                commentId
+        );
+
+        return ApiResponse.onSuccess(null);
     }
 }
