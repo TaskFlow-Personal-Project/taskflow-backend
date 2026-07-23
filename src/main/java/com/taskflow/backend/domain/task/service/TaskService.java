@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -39,11 +41,10 @@ public class TaskService {
 
         validateWorkspaceMember(userId, workspaceId);
 
-        Project project = projectRepository.findByIdAndWorkspaceId(
-                        projectId,
-                        workspaceId
-                )
-                .orElseThrow(() -> new BusinessException(ErrorCode.PROJECT_NOT_FOUND));
+        Project project = getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
 
         User creator = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
@@ -66,6 +67,71 @@ public class TaskService {
         Task savedTask = taskRepository.save(task);
 
         return TaskResponse.from(savedTask);
+    }
+
+    public List<TaskResponse> getTasks(
+            Long userId,
+            Long workspaceId,
+            Long projectId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        return taskRepository.findAllByProjectId(projectId)
+                .stream()
+                .map(TaskResponse::from)
+                .toList();
+    }
+
+    public TaskResponse getTask(
+            Long userId,
+            Long workspaceId,
+            Long projectId,
+            Long taskId
+    ) {
+        validateWorkspaceExists(workspaceId);
+
+        validateWorkspaceMember(userId, workspaceId);
+
+        getProjectInWorkspace(
+                projectId,
+                workspaceId
+        );
+
+        Task task = getTaskInProject(
+                taskId,
+                projectId
+        );
+
+        return TaskResponse.from(task);
+    }
+
+    private Project getProjectInWorkspace(
+            Long projectId,
+            Long workspaceId
+    ) {
+        return projectRepository.findByIdAndWorkspaceId(
+                        projectId,
+                        workspaceId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.PROJECT_NOT_FOUND));
+    }
+
+    private Task getTaskInProject(
+            Long taskId,
+            Long projectId
+    ) {
+        return taskRepository.findByIdAndProjectId(
+                        taskId,
+                        projectId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.TASK_NOT_FOUND));
     }
 
     private User getAssigneeIfExists(
