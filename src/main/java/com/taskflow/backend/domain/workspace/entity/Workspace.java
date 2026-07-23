@@ -15,11 +15,15 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Getter
 @Table(name = "workspaces")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@SQLDelete(sql = "UPDATE workspaces SET deleted_at = NOW(), updated_at = NOW() WHERE workspace_id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Workspace extends BaseEntity {
 
     @Id

@@ -18,6 +18,8 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDate;
 
@@ -25,6 +27,8 @@ import java.time.LocalDate;
 @Getter
 @Table(name = "tasks")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@SQLDelete(sql = "UPDATE tasks SET deleted_at = NOW(), updated_at = NOW() WHERE task_id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Task extends BaseEntity {
 
     @Id
