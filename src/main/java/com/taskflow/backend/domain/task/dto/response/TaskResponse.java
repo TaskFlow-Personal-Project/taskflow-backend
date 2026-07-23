@@ -13,7 +13,8 @@ public record TaskResponse(
         String title,
         String description,
         TaskStatus status,
-        LocalDate dueDate
+        LocalDate dueDate,
+        Long version
 ) {
 
     public static TaskResponse from(Task task) {
@@ -29,7 +30,8 @@ public record TaskResponse(
                 task.getTitle(),
                 task.getDescription(),
                 task.getStatus(),
-                task.getDueDate()
+                task.getDueDate(),
+                task.getVersion()
         );
     }
 }

@@ -114,6 +114,12 @@ public enum ErrorCode {
             HttpStatus.FORBIDDEN,
             "COMMENT403",
             "댓글 작성자만 요청할 수 있습니다."
+    ),
+
+    OPTIMISTIC_LOCK_CONFLICT(
+            HttpStatus.CONFLICT,
+            "COMMON409",
+            "다른 사용자가 먼저 수정했습니다. 다시 조회 후 요청해주세요."
     );
 
     private final HttpStatus status;
