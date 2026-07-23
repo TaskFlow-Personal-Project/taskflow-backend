@@ -147,7 +147,7 @@ public class TaskService {
                 workspaceId
         );
 
-        Task task = getTaskInProject(
+        Task task = getTaskInProjectWithOptimisticLock(
                 taskId,
                 projectId
         );
@@ -178,7 +178,7 @@ public class TaskService {
                 workspaceId
         );
 
-        Task task = getTaskInProject(
+        Task task = getTaskInProjectWithOptimisticLock(
                 taskId,
                 projectId
         );
@@ -205,7 +205,7 @@ public class TaskService {
                 workspaceId
         );
 
-        Task task = getTaskInProject(
+        Task task = getTaskInProjectWithOptimisticLock(
                 taskId,
                 projectId
         );
@@ -236,7 +236,7 @@ public class TaskService {
                 workspaceId
         );
 
-        Task task = getTaskInProject(
+        Task task = getTaskInProjectWithOptimisticLock(
                 taskId,
                 projectId
         );
@@ -302,6 +302,17 @@ public class TaskService {
             Long projectId
     ) {
         return taskRepository.findByIdAndProjectId(
+                        taskId,
+                        projectId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.TASK_NOT_FOUND));
+    }
+
+    private Task getTaskInProjectWithOptimisticLock(
+            Long taskId,
+            Long projectId
+    ) {
+        return taskRepository.findTaskWithOptimisticLock(
                         taskId,
                         projectId
                 )
