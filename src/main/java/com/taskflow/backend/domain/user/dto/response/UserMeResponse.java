@@ -2,24 +2,20 @@ package com.taskflow.backend.domain.user.dto.response;
 
 import com.taskflow.backend.domain.user.entity.Role;
 import com.taskflow.backend.domain.user.entity.User;
-import lombok.Builder;
-import lombok.Getter;
 
-@Getter
-@Builder
-public class UserMeResponse {
-
-    private Long userId;
-    private String name;
-    private String email;
-    private Role role;
+public record UserMeResponse(
+        Long userId,
+        String name,
+        String email,
+        Role role
+) {
 
     public static UserMeResponse from(User user) {
-        return UserMeResponse.builder()
-                .userId(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .role(user.getRole())
-                .build();
+        return new UserMeResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole()
+        );
     }
 }
