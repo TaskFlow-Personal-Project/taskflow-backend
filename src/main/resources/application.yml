@@ -42,6 +42,18 @@ jwt:
 file:
   upload-dir: ${FILE_UPLOAD_DIR:uploads}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: taskflow-backend
+
 logging:
   level:
     org.hibernate.SQL: debug
