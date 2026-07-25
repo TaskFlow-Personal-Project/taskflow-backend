@@ -2,71 +2,79 @@ services:
   mysql:
     image: mysql:9.3
     container_name: taskflow-mysql
-    restart: always
-    ports:
-      - "3308:3306"
     environment:
       MYSQL_ROOT_PASSWORD: 1234
       MYSQL_DATABASE: taskflow
-      TZ: Asia/Seoul
+    ports:
+      - "3308:3306"
     volumes:
-      - mysql-data:/var/lib/mysql
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
+      - taskflow-mysql-data:/var/lib/mysql
+    networks:
+      - taskflow-network
 
   redis:
     image: redis:7.4-alpine
     container_name: taskflow-redis
-    restart: always
     ports:
       - "6379:6379"
+    networks:
+      - taskflow-network
 
   app:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: taskflow-backend
-    restart: always
     depends_on:
       - mysql
       - redis
-    ports:
-      - "8080:8080"
     environment:
       DB_URL: jdbc:mysql://mysql:3306/taskflow?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
       DB_USERNAME: root
       DB_PASSWORD: 1234
-
       REDIS_HOST: redis
       REDIS_PORT: 6379
-
       SERVER_PORT: 8080
-
       JWT_SECRET: taskflow-secret-key-taskflow-secret-key-1234567890
       JWT_ACCESS_TOKEN_EXPIRATION: 3600000
       JWT_REFRESH_TOKEN_EXPIRATION: 1209600000
-
-      FILE_UPLOAD_DIR: /app/uploads
-      TZ: Asia/Seoul
+      FILE_UPLOAD_DIR: uploads
+    ports:
+      - "8080:8080"
     volumes:
-      - upload-data:/app/uploads
+      - taskflow-upload-data:/app/uploads
+    networks:
+      - taskflow-network
+
+  frontend:
+    build:
+      context: ../taskflow-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    container_name: taskflow-frontend
+    depends_on:
+      - app
+    ports:
+      - "3001:80"
+    networks:
+      - taskflow-network
 
   prometheus:
     image: prom/prometheus:v3.1.0
     container_name: taskflow-prometheus
-    restart: always
     depends_on:
       - app
     ports:
       - "9090:9090"
     volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - taskflow-network
 
   grafana:
     image: grafana/grafana:11.4.0
     container_name: taskflow-grafana
-    restart: always
     depends_on:
       - prometheus
     ports:
@@ -75,9 +83,15 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
     volumes:
-      - grafana-data:/var/lib/grafana
+      - taskflow-grafana-data:/var/lib/grafana
+    networks:
+      - taskflow-network
 
 volumes:
-  mysql-data:
-  upload-data:
-  grafana-data:
+  taskflow-mysql-data:
+  taskflow-upload-data:
+  taskflow-grafana-data:
+
+networks:
+  taskflow-network:
+    driver: bridge
