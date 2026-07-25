@@ -50,4 +50,13 @@ public class User extends BaseEntity {
         this.password = password;
         this.role = role;
     }
+
+    public void updateProfile(String name, String email) {
+        this.name = name;
+        this.email = email;
+    }
+
+    public void updatePassword(String password) {
+        this.password = password;
+    }
 }
