@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: taskflow-backend-secret
+  namespace: taskflow
+type: Opaque
+stringData:
+  DB_USERNAME: "root"
+  DB_PASSWORD: "1234"
+  JWT_SECRET: "taskflow-secret-key-taskflow-secret-key-1234567890"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskflow-backend-config
+  namespace: taskflow
+data:
+  DB_URL: "jdbc:mysql://mysql:3306/taskflow?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  SERVER_PORT: "8080"
+  JWT_ACCESS_TOKEN_EXPIRATION: "3600000"
+  JWT_REFRESH_TOKEN_EXPIRATION: "1209600000"
+  FILE_UPLOAD_DIR: "uploads"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskflow-backend
+  namespace: taskflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskflow-backend
+  template:
+    metadata:
+      labels:
+        app: taskflow-backend
+    spec:
+      containers:
+        - name: backend
+          image: <AWS_ACCOUNT_ID>.dkr.ecr.ap-northeast-2.amazonaws.com/taskflow-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-backend-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-backend-secret
+                  key: DB_PASSWORD
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: REDIS_PORT
+            - name: SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: SERVER_PORT
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-backend-secret
+                  key: JWT_SECRET
+            - name: JWT_ACCESS_TOKEN_EXPIRATION
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: JWT_ACCESS_TOKEN_EXPIRATION
+            - name: JWT_REFRESH_TOKEN_EXPIRATION
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: JWT_REFRESH_TOKEN_EXPIRATION
+            - name: FILE_UPLOAD_DIR
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-backend-config
+                  key: FILE_UPLOAD_DIR
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 80
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: taskflow
+spec:
+  type: LoadBalancer
+  selector:
+    app: taskflow-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
