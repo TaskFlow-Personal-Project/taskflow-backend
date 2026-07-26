@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: <AWS_ACCOUNT_ID>.dkr.ecr.ap-northeast-2.amazonaws.com/taskflow-frontend:latest
+          image: 533267241467.dkr.ecr.ap-northeast-2.amazonaws.com/taskflow-frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 80
