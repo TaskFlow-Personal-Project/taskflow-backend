@@ -521,8 +521,6 @@ docker-compose.yml
 ## 향후 개선 사항
 
 - 테스트 코드 작성
-- Prometheus + Grafana 모니터링 구성
-- Jenkins CI/CD 구성
 - Kubernetes 배포 환경 구성
 - 관리자 기능 고도화
 - 실시간 알림 기능 확장
