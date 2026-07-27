@@ -80,6 +80,13 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploy latest image'
+                sh '/home/ubuntu/taskflow/deploy.sh'
+            }
+        }
     }
 
     post {
