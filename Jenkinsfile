@@ -61,14 +61,12 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy to EKS') {
             steps {
-                echo 'Deploy latest image'
+                echo 'Rollout restart on EKS'
                 sh '''
-                    ssh \
-                    -o StrictHostKeyChecking=no \
-                    ubuntu@172.31.35.17 \
-                    "/home/ubuntu/taskflow/deploy.sh"
+                    kubectl rollout restart deployment/taskflow-backend -n taskflow
+                    kubectl rollout status deployment/taskflow-backend -n taskflow --timeout=300s
                 '''
             }
         }
