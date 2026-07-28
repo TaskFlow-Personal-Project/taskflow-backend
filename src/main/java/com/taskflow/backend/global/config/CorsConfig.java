@@ -15,10 +15,11 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
+        configuration.setAllowedOriginPatterns(List.of(
                 "http://localhost:5173",
                 "http://localhost:5174",
-                "http://localhost:3001"
+                "http://localhost:3001",
+                "http://*.ap-northeast-2.elb.amazonaws.com"
         ));
 
         configuration.setAllowedMethods(List.of(
