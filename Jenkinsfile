@@ -84,7 +84,12 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploy latest image'
-                sh '/home/ubuntu/taskflow/deploy.sh'
+                sh '''
+                    ssh \
+                    -o StrictHostKeyChecking=no \
+                    ubuntu@localhost \
+                    "/home/ubuntu/taskflow/deploy.sh"
+                '''
             }
         }
     }
