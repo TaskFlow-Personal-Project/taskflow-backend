@@ -23,31 +23,11 @@ pipeline {
             }
         }
 
-        stage('Grant Gradle Permission') {
-            steps {
-                echo 'Grant execute permission to gradlew'
-                sh 'chmod +x ./gradlew'
-            }
-        }
-
-        stage('Compile') {
-            steps {
-                echo 'Compile project and generate QueryDSL QClasses'
-                sh './gradlew clean compileJava'
-            }
-        }
-
         stage('Build') {
             steps {
-                echo 'Build Spring Boot application'
-                sh './gradlew clean build -x test'
-            }
-        }
-
-        stage('BootJar') {
-            steps {
-                echo 'Create executable Spring Boot jar'
-                sh './gradlew bootJar'
+                echo 'Build Spring Boot jar'
+                sh 'chmod +x ./gradlew'
+                sh './gradlew --no-daemon clean bootJar -x test'
             }
         }
 
@@ -87,7 +67,7 @@ pipeline {
                 sh '''
                     ssh \
                     -o StrictHostKeyChecking=no \
-                    ubuntu@localhost \
+                    ubuntu@172.31.35.17 \
                     "/home/ubuntu/taskflow/deploy.sh"
                 '''
             }
@@ -98,11 +78,9 @@ pipeline {
         success {
             echo 'Jenkins pipeline completed successfully.'
         }
-
         failure {
             echo 'Jenkins pipeline failed.'
         }
-
         always {
             echo 'Clean Jenkins workspace'
             cleanWs()
